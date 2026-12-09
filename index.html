@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f59e0b">
+<link rel="manifest" href="manifest.webmanifest">
+<title>鸡尾酒调制与配方诊断专家系统 · SOLCAT</title>
+<style>
+:root{--accent:#fbbf24;--accent2:#f472b6;--bg1:#1a1206;--bg2:#1a0f1c;
+  --card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12);--txt:#e8f0f2;--muted:#9db1b8;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--txt);background:radial-gradient(900px 500px at 10% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 65%),
+  radial-gradient(800px 500px at 110% 10%,color-mix(in srgb,var(--accent2) 18%,transparent),transparent 60%),
+  linear-gradient(145deg,var(--bg1),var(--bg2));background-attachment:fixed;line-height:1.65;padding:22px 16px 50px}
+.wrap{max-width:1220px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.logo{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07131a;box-shadow:0 8px 30px color-mix(in srgb,var(--accent) 35%,transparent)}
+h1{font-size:clamp(20px,3.4vw,31px);letter-spacing:.5px;line-height:1.25}
+h1 small{display:block;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:1.2px;margin-top:3px}
+.badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:12px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.05);color:var(--muted)}
+.badge b{color:var(--accent)}
+.disclaimer{border:1px solid rgba(255,170,80,.35);background:rgba(255,150,60,.08);color:#ffd7a8;
+  padding:10px 14px;border-radius:13px;font-size:13px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+.card+.card{margin-top:18px}
+.card h2{font-size:16px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:18px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent2))}
+.hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.group{margin-bottom:16px}
+.group>label{display:block;font-size:13px;font-weight:600;margin-bottom:8px;color:#d9e6e8}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--txt);padding:6px 11px;
+  border-radius:10px;font-size:13px;cursor:pointer;user-select:none;transition:.18s;line-height:1.4}
+.chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+.chip.on{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 32%,transparent),color-mix(in srgb,var(--accent2) 28%,transparent));
+  border-color:var(--accent);color:#fff;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent) inset}
+select,input[type=number],input[type=text]{width:100%;background:rgba(5,12,18,.55);color:var(--txt);
+  border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:14px;outline:none;transition:.18s}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.actions{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+button{font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:12px;padding:11px 20px;transition:.2s;border:1px solid var(--line)}
+.btn-main{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#07131a;flex:1;min-width:150px;
+  box-shadow:0 10px 24px color-mix(in srgb,var(--accent) 26%,transparent)}
+.btn-main:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--txt)}
+.btn-ghost:hover{border-color:var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:52px 16px;font-size:14px}
+.empty .big{font-size:42px;display:block;margin-bottom:10px;opacity:.6}
+.primary{position:relative;overflow:hidden;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);
+  border-radius:18px;padding:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,transparent),rgba(255,255,255,.03));margin-bottom:16px}
+.primary .tag{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:700}
+.primary .name{font-size:25px;font-weight:800;margin:5px 0 10px;word-break:break-word}
+.primary .pct{position:absolute;right:18px;top:16px;font-size:30px;font-weight:800;color:var(--accent)}
+.bar{height:9px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.level{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:6px 13px;border-radius:999px;
+  font-size:13px;font-weight:700;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.level.urgent{background:rgba(255,80,80,.14);border-color:rgba(255,90,90,.5);color:#ffb3b3}
+.level.mid{background:rgba(255,175,60,.12);border-color:rgba(255,175,60,.4);color:#ffd39a}
+.level.low{background:rgba(80,220,150,.12);border-color:rgba(80,220,150,.4);color:#a8f0c9}
+.level.egg{background:linear-gradient(90deg,rgba(255,120,220,.2),rgba(120,180,255,.2));border-color:#d69bff;color:#f3d9ff}
+h3.sec{font-size:13px;letter-spacing:1px;color:var(--muted);margin:20px 0 10px;text-transform:uppercase}
+.cand{display:flex;flex-direction:column;gap:9px}
+.cand .item{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.cand .top{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:7px}
+.cand .top b{font-weight:600}
+.cand .top span{color:var(--accent);font-variant-numeric:tabular-nums}
+.advice{list-style:none;display:flex;flex-direction:column;gap:9px}
+.advice li{position:relative;padding:9px 12px 9px 32px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;font-size:13px}
+.advice li::before{content:"→";position:absolute;left:12px;top:9px;color:var(--accent);font-weight:800}
+.advice li em{display:block;font-style:normal;color:var(--muted);font-size:11px;margin-top:2px}
+.timeline{position:relative;padding-left:22px;max-height:330px;overflow:auto}
+.timeline::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent2),transparent)}
+.tl{position:relative;font-size:12px;color:#c7d6d9;padding:5px 0 5px 4px;word-break:break-word}
+.tl::before{content:"";position:absolute;left:-20px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 22%,transparent)}
+.tl .k{display:inline-block;min-width:62px;font-size:10px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--accent);margin-right:6px;text-align:center}
+.tl.fire .k{background:rgba(255,170,60,.18);color:#ffc987}
+.tl.assert .k{background:rgba(80,220,150,.15);color:#8ff0bd}
+.tl.merge .k,.tl.override .k{background:rgba(100,190,255,.15);color:#9fd4ff}
+.dev{display:none;border-color:#d69bff;background:rgba(180,90,255,.07)}
+body.devon .dev{display:block;animation:pop .4s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.dev pre{white-space:pre-wrap;font-size:11px;color:#e7c8ff;max-height:220px;overflow:auto;margin:8px 0}
+.ruleline{font-size:11px;color:var(--muted);border-bottom:1px dashed var(--line);padding:5px 0;word-break:break-word}
+.ruleline b{color:#e7c8ff}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:26px;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:linear-gradient(135deg,#b06bff,#6bb8ff);
+  color:#0b0518;font-weight:700;padding:11px 22px;border-radius:99px;opacity:0;pointer-events:none;transition:.35s;z-index:99;box-shadow:0 12px 35px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">🍸</div>
+  <div><h1>鸡尾酒调制与配方诊断专家系统<small>SOLCAT EXPERT SYSTEMS · COCKTAIL-EXPERT</small></h1></div>
+  <div class="badges"><span class="badge">引擎 <b>v2.1</b></span><span class="badge">规则 <b id="ruleCount">0</b> 条</span><span class="badge">正向链 + 反向链</span></div>
+</header>
+<div class="disclaimer">⚠ 本系统仅供鸡尾酒调制科普演示，研判结论为通用参考；饮酒需适量，未成年人请勿饮酒，具体以专业调酒师意见为准。</div>
+<div class="grid">
+  <div>
+    <section class="card">
+      <h2>事实录入</h2>
+      <div class="hint">选择基酒、调制现象与技法条件，点击「开始推理」查看研判结论与调酒建议。</div>
+      <div id="form"></div>
+      <div class="actions">
+        <button class="btn-main" id="run">⚡ 开始推理</button>
+        <button class="btn-ghost" id="reset">重置</button>
+        <button class="btn-ghost" id="demo">载入示例</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>反向链验证</h2>
+      <div class="hint">选择一个目标结论，看看系统能否根据当前事实证明它。</div>
+      <select id="goal"><option value="">-- 选择目标结论 --</option></select>
+      <div class="actions"><button class="btn-ghost" id="back" style="width:100%">🔍 验证目标</button></div>
+      <div id="backOut" class="hint" style="margin-top:10px"></div>
+    </section>
+  </div>
+  <div>
+    <section class="card">
+      <h2>推理结论</h2>
+      <div id="out"><div class="empty"><span class="big">◇</span>等待输入事实后开始推理…</div></div>
+    </section>
+    <section class="card dev" id="dev">
+      <h2>🔧 开发者模式（Konami 解锁）</h2>
+      <div class="hint">彩蛋口令：<b>solcat酒吧</b>　也可在上方「特殊关键词」中直接输入。</div>
+      <pre>"  ____             _   _       _   _\n / ___|  ___  _ __| |_(_) __ _| |_| |__\n \\___ \\ / _ \\| '__| __| |/ _` | __| '_ \\\n  ___) | (_) | |  | |_| | (_| | |_| | | |\n |____/ \\___/|_|   \\__|_|\\__,_|\\__|_| |_|\n\n        SOLCAT EXPERT SYSTEMS LAB  ::  v2.1\n        \"推理，是一件很酷的事。"</pre>
+      <div id="devRules"></div>
+    </section>
+  </div>
+</div>
+<footer>鸡尾酒调制与配方诊断专家系统 · 由 SOLCAT 专家系统内核驱动<br>隐藏秘籍：<b>↑ ↑ ↓ ↓ ← → ← → B A</b>　·　控制台留有署名</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>/* ===================================================================
+ * SOLCAT Expert Engine — 浏览器版专家系统推理内核 v2.1
+ * 忠实移植自 Python core.py：正向链/反向链、MYCIN CF、冲突消解、解释追踪
+ * 零依赖，可直接 <script src> 或内联。全局导出 ExpertEngine / EE。
+ * =================================================================== */
+(function (global) {
+  'use strict';
+
+  // ---------- CF 代数（MYCIN）----------
+  const CF = {
+    combine(a, b) {
+      if (a >= 0 && b >= 0) return a + b - a * b;
+      if (a < 0 && b < 0) return a + b + a * b;
+      const denom = 1 - Math.min(Math.abs(a), Math.abs(b));
+      return denom === 0 ? 0 : (a + b) / denom;
+    },
+    repeat(cf, n) {
+      // n 条独立证据支持同一结论
+      let r = 0;
+      for (let i = 0; i < n; i++) r = CF.combine(r, cf);
+      return r;
+    },
+    conjunction(...cfs) { return cfs.length ? Math.min(...cfs) : 0; },
+    disjunction(...cfs) { return cfs.length ? Math.max(...cfs) : 0; }
+  };
+
+  // ---------- 操作符 ----------
+  const OP = {
+    EQ: '==', NE: '!=', GT: '>', GE: '>=', LT: '<', LE: '<=',
+    IN: 'in', CONTAINS: 'contains', MATCH: 'match', TRUE: 'true'
+  };
+
+  function compareOp(v, op, target) {
+    try {
+      switch (op) {
+        case OP.EQ: return v === target;
+        case OP.NE: return v !== target;
+        case OP.GT: return v > target;
+        case OP.GE: return v >= target;
+        case OP.LT: return v < target;
+        case OP.LE: return v <= target;
+        case OP.IN: return Array.isArray(target) && target.includes(v);
+        case OP.CONTAINS: return (typeof v === 'string' || Array.isArray(v)) && v.includes(target);
+        case OP.MATCH: return new RegExp(target).test(String(v));
+        case OP.TRUE: return !!v;
+        default: return v === target;
+      }
+    } catch (e) { return false; }
+  }
+
+  // ---------- Fact ----------
+  class Fact {
+    constructor(key, value = true, cf = 1.0, source = 'user') {
+      this.key = key;
+      this.value = value;
+      this.cf = Math.max(-1, Math.min(1, Number(cf)));
+      this.source = source;
+      this.timestamp = Date.now();
+    }
+    condition(key, op, target) { return this.key === key && compareOp(this.value, op, target); }
+  }
+
+  // ---------- Condition / Action / Rule ----------
+  // cond(key, op, value, {required, negate})  —— op 用 OP 常量或字符串
+  function cond(key, op, value, opt = {}) {
+    return { key, op: op || OP.EQ, value: value === undefined ? true : value,
+             required: opt.required !== false, negate: !!opt.negate };
+  }
+  function act(key, value = true, cf = 1.0, type = 'assert') {
+    return { key, value, cf, type };
+  }
+  // rule(id, name, conditions, actions, {cf, priority, desc, tags})
+  function rule(id, name, conditions, actions, opt = {}) {
+    return { id, name: name || '', conditions, actions,
+             cf: opt.cf === undefined ? 1.0 : opt.cf,
+             priority: opt.priority || 0, description: opt.desc || '',
+             tags: opt.tags || [], enabled: opt.enabled !== false,
+             _sigs: new Set() };
+  }
+
+  function condEvaluate(c, facts) {
+    let best = 0;
+    for (const f of facts) {
+      if (f.condition(c.key, c.op, c.value)) {
+        const hit = Math.abs(f.cf);
+        if (hit > best) best = hit;
+      }
+    }
+    let ok = best > 0;
+    if (c.negate) ok = !ok;
+    return [ok, ok ? best : 0];
+  }
+
+  function ruleEvaluate(r, facts) {
+    const cfs = [];
+    for (const c of r.conditions) {
+      const [ok, cf] = condEvaluate(c, facts);
+      if (c.required && !ok) return [false, 0];
+      if (ok) cfs.push(cf);
+    }
+    return cfs.length ? [true, Math.min(...cfs)] : [false, 0];
+  }
+
+  // ---------- Explanation ----------
+  class Explanation {
+    constructor() { this.steps = []; this._n = 0; }
+    log(kind, message, ruleId = null, detail = {}) {
+      this.steps.push({ step: ++this._n, kind, rule_id: ruleId, message, detail, timestamp: Date.now() });
+    }
+    why(key) {
+      const out = [`=== 为什么得到「${key}」 ===`];
+      const hits = this.steps.filter(s => s.message.includes(key) || JSON.stringify(s.detail).includes(key));
+      if (!hits.length) return out.concat(['  (无相关步骤)']);
+      return out.concat(hits.map(s => `  步骤${s.step} [${s.kind}] ${s.message}`));
+    }
+    how(ruleId) {
+      const out = [`=== 规则 ${ruleId} 触发记录 ===`];
+      const hits = this.steps.filter(s => s.rule_id === ruleId);
+      return out.concat(hits.length ? hits.map(s => `  步骤${s.step} ${s.message}`) : ['  (未触发)']);
+    }
+    timeline() { return this.steps.map(s => `${String(s.step).padStart(3)}. [${s.kind.padEnd(8)}] ${s.message}`); }
+  }
+
+  // ---------- KnowledgeBase ----------
+  class KnowledgeBase {
+    constructor(name = '未命名知识库', description = '') {
+      this.name = name; this.description = description;
+      this.version = '2.1'; this.author = 'SOLCAT Expert Systems Lab';
+      this.rules = []; this.egg = null; this.meta = {};
+    }
+    add(r) { this.rules.push(r); return this; }
+    get length() { return this.rules.length; }
+    toJSON() {
+      return JSON.stringify({
+        name: this.name, description: this.description, version: this.version,
+        author: this.author, egg: this.egg, meta: this.meta,
+        rules: this.rules.map(r => ({
+          id: r.id, name: r.name, cf: r.cf, priority: r.priority,
+          description: r.description, tags: r.tags, enabled: r.enabled,
+          conditions: r.conditions, actions: r.actions
+        }))
+      }, null, 2);
+    }
+    static fromJSON(s) {
+      const d = typeof s === 'string' ? JSON.parse(s) : s;
+      const kb = new KnowledgeBase(d.name, d.description);
+      kb.version = d.version || '2.1'; kb.author = d.author || '';
+      kb.egg = d.egg || null; kb.meta = d.meta || {};
+      (d.rules || []).forEach(r => kb.add(rule(r.id, r.name, r.conditions || [], r.actions || [], r)));
+      return kb;
+    }
+  }
+
+  // ---------- InferenceEngine ----------
+  class InferenceEngine {
+    constructor(kb = new KnowledgeBase(), opt = {}) {
+      this.kb = kb;
+      this.strategy = opt.strategy || 'priority'; // priority/recency/specificity/random
+      this.maxIterations = opt.maxIterations || 100;
+      this.explanation = new Explanation();
+      this.reset();
+    }
+    reset() {
+      this.explanation = new Explanation();
+      this.kb.rules.forEach(r => r._sigs = new Set());
+    }
+    _assert(wm, fact, source) {
+      const key = fact.key;
+      if (!wm.has(key)) {
+        const f = new Fact(key, fact.value, fact.cf, source || fact.source || 'user');
+        wm.set(key, f);
+        this.explanation.log('assert', `写入事实「${key}」= ${JSON.stringify(f.value)} (CF=${f.cf.toFixed(2)})`, null, { key, value: f.value, cf: f.cf });
+        return true;
+      }
+      const old = wm.get(key);
+      // 同值：合并 CF；不同值：CF 高者覆盖
+      if (JSON.stringify(old.value) === JSON.stringify(fact.value)) {
+        const merged = CF.combine(old.cf, fact.cf);
+        const changed = Math.abs(merged - old.cf) > 1e-6;
+        old.cf = merged;
+        if (changed) this.explanation.log('merge', `合并证据「${key}」CF→${merged.toFixed(2)}`, null, { key, cf: merged });
+        return changed;
+      }
+      if (fact.cf > old.cf) {
+        wm.set(key, new Fact(key, fact.value, fact.cf, source || fact.source || 'rule'));
+        this.explanation.log('override', `事实「${key}」被更高置信度结论覆盖`, null, { key, cf: fact.cf });
+        return true;
+      }
+      return false;
+    }
+    _signature(r, wm) {
+      return r.conditions.map(c => {
+        const f = wm.get(c.key);
+        return f ? `${c.key}:${JSON.stringify(f.value)}` : `${c.key}:none`;
+      }).join('|');
+    }
+    _score(r, wm, condCf, it) {
+      switch (this.strategy) {
+        case 'specificity': return r.conditions.length * 100 + condCf;
+        case 'recency': {
+          const f = wm.get(r.conditions[0] && r.conditions[0].key);
+          return f ? f.timestamp : it;
+        }
+        case 'random': return Math.random();
+        default: return (r.priority || 0) * 1000 + condCf * 10 + (100 - it);
+      }
+    }
+    _fire(r, condCf, wm, it) {
+      this.explanation.log('fire', `触发规则 [${r.id}] ${r.name} (条件CF=${condCf.toFixed(2)})`, r.id, { rule: r.id });
+      let produced = false;
+      for (const a of r.actions) {
+        const strength = Math.min(Math.abs(condCf), 1) * Math.abs(r.cf) * Math.abs(a.cf === undefined ? 1 : a.cf);
+        if (a.type === 'recommend' || a.type === 'advice') {
+          // 建议类：追加而非覆盖
+          const recKey = `${a.key}#${r.id}`;
+          if (this._assert(wm, new Fact(recKey, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        } else {
+          if (this._assert(wm, new Fact(a.key, a.value, strength, 'rule:' + r.id), 'rule')) produced = true;
+        }
+      }
+      return produced;
+    }
+    forward(facts = [], goalKey = null) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      this.explanation.log('start', `正向链推理开始（初始事实 ${wm.size}，规则 ${this.kb.rules.length}，策略 ${this.strategy}）`);
+      for (let it = 1; it <= this.maxIterations; it++) {
+        const agenda = [];
+        for (const r of this.kb.rules) {
+          if (!r.enabled) continue;
+          const [ok, condCf] = ruleEvaluate(r, Array.from(wm.values()));
+          if (!ok || condCf <= 0) continue;
+          const sig = this._signature(r, wm);
+          if (r._sigs.has(sig)) continue;
+          agenda.push([this._score(r, wm, condCf, it), r, condCf]);
+        }
+        if (!agenda.length) { this.explanation.log('stop', `第 ${it} 轮：无可触发规则，推理结束`); break; }
+        agenda.sort((a, b) => b[0] - a[0]);
+        const [, r, condCf] = agenda[0];
+        r._sigs.add(this._signature(r, wm));
+        const produced = this._fire(r, condCf, wm, it);
+        if (!produced) { this.explanation.log('stop', '无新结论，推理收敛'); break; }
+        if (goalKey && wm.has(goalKey)) { this.explanation.log('goal', `目标「${goalKey}」已达成`); break; }
+      }
+      return wm;
+    }
+    backward(goal, facts = []) {
+      this.reset();
+      const wm = new Map();
+      (facts || []).forEach(f => this._assert(wm, f instanceof Fact ? f : new Fact(f.key, f.value, f.cf, f.source), 'user'));
+      const visited = new Set();
+      const prove = (g, depth) => {
+        if (depth > 30 || visited.has(g)) return false;
+        visited.add(g);
+        if (wm.has(g)) return true;
+        // 找结论中含 goal 的规则
+        for (const r of this.kb.rules) {
+          const hit = r.actions.some(a => a.key === g);
+          if (!hit) continue;
+          const ok = r.conditions.every(c => prove(c.key, depth + 1) || wm.has(c.key));
+          if (ok) {
+            this.explanation.log('backward', `反向链证明「${g}」← 规则[${r.id}]`, r.id);
+            this._fire(r, 1.0, wm, depth);
+            return true;
+          }
+        }
+        return false;
+      };
+      const result = prove(goal, 0);
+      this.explanation.log('conclusion', `反向链目标「${goal}」${result ? '可证明' : '无法证明'}`);
+      return { proved: result, wm };
+    }
+    // 便捷：把 Map 转成结论对象（按前缀分组）
+    results(wm) {
+      const out = {};
+      for (const [k, f] of wm) {
+        if (k.includes('#') && ['建议','advice','recommend','description'].some(x => k.includes(x))) continue;
+        out[k] = { value: f.value, cf: Number(f.cf.toFixed(3)), source: f.source };
+      }
+      return out;
+    }
+    // 便捷：提取所有建议
+    advice(wm) {
+      const out = [];
+      for (const [k, f] of wm) {
+        if (k.startsWith('建议') || k.startsWith('advice') || k.startsWith('recommend')) {
+          out.push({ text: f.value, cf: Number(f.cf.toFixed(3)) });
+        }
+      }
+      return out.sort((a, b) => b.cf - a.cf);
+    }
+  }
+
+  // ---------- 导出 ----------
+  const API = { CF, OP, Fact, cond, act, rule, condEvaluate, ruleEvaluate,
+                Explanation, KnowledgeBase, InferenceEngine, version: '2.1' };
+  global.ExpertEngine = API;
+  global.EE = API; // 短别名
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function(){
+  'use strict';
+  if('serviceWorker' in navigator){ window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }); }
+  var RAW = [{"id":"COCK-01","name":"糖浆过量致过甜","cf":0.93,"level":"进阶方案","diag":"糖浆过量导致过甜腻口","advice":"入口甜得发腻、糖浆感压过基酒，多因糖浆/利口酒剂量超出配方：先减 5–10ml 糖浆，用少量柠檬汁或苦精拉回平衡；经典 sour 类的黄金比例常是 基酒:酸:甜 = 2:1:1，甜度应衬托而非掩盖酒体。","conds":[["现象","contains","过甜腻口"],["甜度",">=",20]],"priority":30,"desc":"","egg":null},{"id":"COCK-02","name":"柑橘汁过量致过酸","cf":0.91,"level":"进阶方案","diag":"柑橘汁过量导致过酸刺喉","advice":"酸得皱眉、 Kill 掉酒体层次，通常是柠檬/青柠挤多了：补 5ml 糖浆或少量橙酒重新平衡，shake 时先试味再定酸甜；现榨果汁酸度随果实成熟度波动，配方里的『一个柠檬』只是起点。","conds":[["现象","contains","过酸刺喉"],["酸度",">=",25]],"priority":29,"desc":"","egg":null},{"id":"COCK-03","name":"基酒比例过高","cf":0.92,"level":"进阶方案","diag":"基酒比例过高，酒味冲鼻","advice":"一入口就是酒精的灼烧感、香料与风味都被盖住，说明基酒占比过高：按配方补足配料与冰块稀释，摇和/搅拌充分让酒体降到适饮酒度；好鸡尾酒追求平衡而非烈，搅拌稀释本就是配方的一部分。","conds":[["现象","contains","酒味冲鼻"],["酒精度",">=",35]],"priority":28,"desc":"","egg":null},{"id":"COCK-04","name":"摇和过度稀释","cf":0.88,"level":"标准方案","diag":"摇和过度导致口感寡淡","advice":"摇到杯壁结霜过久、喝起来水味重且风味被冲淡，是摇和时间太长或冰块过小融化过快：摇和 10–15 秒至手冻即可，用大块硬冰、充分冰镇器具；过度稀释是家庭调酒最常见的翻车点。","conds":[["技法","==","摇和法"],["现象","contains","口感寡淡"]],"priority":27,"desc":"","egg":null},{"id":"COCK-05","name":"澄清型误用摇和","cf":0.9,"level":"进阶方案","diag":"澄清型鸡尾酒误用摇和法","advice":"本该清澈的马天尼/曼哈顿却浑浊起沫、口感发柴，是把只需搅拌的酒拿去猛摇了：只用搅拌法 20–30 秒，摇和会打入空气并过度稀释，还会让烈酒失去丝滑质地；Rule：含果汁/糖浆/奶蛋才摇，纯烈酒加味美思则搅。","conds":[["技法","==","摇和法"],["现象","contains","分层浑浊"]],"priority":26,"desc":"","egg":null},{"id":"COCK-06","name":"苦精滴数过多","cf":0.87,"level":"标准方案","diag":"苦精（Bitters）滴数过多","advice":"苦味盖过一切、像在喝药，多是 Angostura 之类的苦精手抖倒多了：多数配方只需 2–3 dash，先滴两滴搅匀试味再补；苦精是调味的『盐』，点到为止能提香，过量则毁掉整杯。","conds":[["现象","contains","苦味过重"]],"priority":25,"desc":"","egg":null},{"id":"COCK-07","name":"缺少柑橘皮油","cf":0.85,"level":"标准方案","diag":"缺少柑橘皮油喷雾，香气不足","advice":"入口干净却总觉得少了那一下高级香气，常是漏掉了 express 柑橘皮油：拧一块柠檬/橙皮在杯口喷油再擦拭杯沿，香气先于味道抵达；搅拌型鸡尾酒的层次感很大程度来自这一步的点睛。","conds":[["技法","==","搅拌法"],["现象","contains","香气不足"]],"priority":24,"desc":"","egg":null},{"id":"COCK-08","name":"果汁氧化或冰块不洁","cf":0.84,"level":"标准方案","diag":"果汁氧化或冰块不洁致颜色发暗","advice":"酒液发暗发褐、果香发闷，多是果汁提前榨好放置过久氧化，或冰箱里冻了异味的冰：果汁现榨现用、冰块用纯净水单独制冰并密封；颜色是新鲜度的第一信号，浑浊发暗的酒先别端给客人。","conds":[["现象","contains","颜色发暗"]],"priority":23,"desc":"","egg":null},{"id":"COCK-09","name":"马天尼杯具未预冷","cf":0.86,"level":"标准方案","diag":"马天尼杯具未预冷","advice":"用室温杯装马天尼，酒液几分钟就温掉、清爽感全无：调酒前把杯子放冷冻室或装满冰水预冷，倒酒前倒掉冰水；杯具温度对短饮类的影响常被新手忽视，却是专业吧台的标配动作。","conds":[["杯型","==","马天尼杯"],["冰镇",">=",10]],"priority":22,"desc":"","egg":null},{"id":"COCK-10","name":"高球兑和比例失衡","cf":0.83,"level":"标准方案","diag":"高球类兑和（苏打）比例失衡","advice":"高球喝起来要么太淡没酒味、要么太冲，是苏打与基酒比例没拿捏好：常见 1 份烈酒配 3 份苏打，先加满冰再倒酒最后补气泡水、轻提一次即可；气泡会随搅拌流失，别用摇和壶处理含气饮料。","conds":[["杯型","==","高球杯"],["场合","==","聚会畅饮"]],"priority":21,"desc":"","egg":null},{"id":"COCK-11","name":"玛格丽特酸度失衡","cf":0.89,"level":"进阶方案","diag":"玛格丽特类酸度失衡","advice":"龙舌兰基底的玛格丽特酸得刺喉或甜得发腻，是青柠与橙酒比例偏了：经典配方 龙舌兰:橙酒:青柠 = 2:1:1，杯口盐边能压酸提香；用新鲜青柠、别用瓶装酸汁，是这杯酒好不好喝的分水岭。","conds":[["基酒","contains","龙舌兰"],["现象","contains","过酸刺喉"]],"priority":20,"desc":"","egg":null},{"id":"COCK-12","name":"金汤力未充分搅拌","cf":0.82,"level":"标准方案","diag":"金汤力未充分搅拌致分层","advice":"金酒和汤力水分层、上层没味道，是倒完没搅匀或冰不够：先加满冰、倒金酒再沿杯壁补汤力，用吧勺轻轻提拉一到两次让味道融合；汤力水的奎宁苦与金酒杜松子香需要搅拌才会握手言和。","conds":[["基酒","contains","金酒"],["现象","contains","分层浑浊"]],"priority":19,"desc":"","egg":null},{"id":"COCK-13","name":"古典糖分不足","cf":0.84,"level":"标准方案","diag":"古典类糖分不足","advice":"Old Fashioned 喝起来干烈刺口、缺少圆润感，是糖分赋予了酒体却没加够：传统用方糖蘸苦精捣碎，或用 5–10ml 糖浆替代，搅拌至杯壁结霜；糖在这里是『圆润剂』，微量即可让威士忌的木质香舒展。","conds":[["基酒","contains","威士忌"],["杯型","==","古典杯"],["甜度","<=",5]],"priority":18,"desc":"","egg":null},{"id":"COCK-14","name":"代基里糖过量","cf":0.86,"level":"标准方案","diag":"代基里类糖浆过量","advice":"白朗姆基底的代基里甜到齁、朗姆的甘蔗香被糖盖住，是糖浆下多了：这杯本就清甜，糖浆控制在 5–10ml、靠青柠提亮即可；朗姆自带的甘甜需要被尊重，别用糖浆替它说话。","conds":[["基酒","contains","白朗姆"],["现象","contains","过甜腻口"]],"priority":17,"desc":"","egg":null},{"id":"COCK-15","name":"白兰地过度冰镇","cf":0.85,"level":"标准方案","diag":"白兰地过度冰镇，香气封闭","advice":"白兰地被冰到接近零度，酯香与果香全被锁住、喝起来像酒精水：干邑/雅文邑建议 16–20℃ 用手掌温杯慢饮，只有少数鸡尾酒用途才需冰镇；芳香型烈酒怕冷，温度是打开香气的钥匙。","conds":[["基酒","contains","白兰地"],["冰镇","<=",2]],"priority":16,"desc":"","egg":null},{"id":"COCK-16","name":"搅打泡沫不足","cf":0.83,"level":"标准方案","diag":"搅打法泡沫打发不足","advice":"需要绵密泡沫的 Whiskey Sour / Clover Club 却水汪汪没沫，是蛋清没打发到位：先不加冰『干摇』15 秒乳化蛋清，再加冰二次摇和；也可用少量蛋清粉或摇和球辅助，泡沫负责口感与香气释放。","conds":[["技法","==","搅打法"],["现象","contains","口感寡淡"]],"priority":15,"desc":"","egg":null},{"id":"COCK-17","name":"餐前酒应偏干","cf":0.8,"level":"快速建议","diag":"餐前酒应偏干，甜度过高","advice":"餐前酒太甜会麻痹味蕾、破坏后续用餐的胃口：选干型（dry）配方，减少糖浆、增加酸度或苦味，比如干马天尼、Sidecar 偏干版；开胃酒的任务是唤醒而非填满味觉。","conds":[["场合","==","餐前开胃"],["甜度",">=",20]],"priority":14,"desc":"","egg":null},{"id":"COCK-18","name":"派对酒度数过高","cf":0.81,"level":"快速建议","diag":"派对酒度数过高，易醉","advice":"聚会场合酒精度配到 35% 以上，几杯下去容易上头失态：用长饮类稀释酒度、增加果汁/苏打比例，或用低度基酒做基底；派对调酒追求好入口与续航，控制酒度比炫技更重要。","conds":[["场合","==","派对"],["酒精度",">=",35]],"priority":13,"desc":"","egg":null},{"id":"COCK-19","name":"睡前酒宜温和","cf":0.82,"level":"标准方案","diag":"睡前小酌宜温和，酒味过冲","advice":"想睡前小酌却选了酒味冲鼻的高度短饮，既不助眠又刺激：改为低度、温和的调配或用热饮稀释，控制在一到两小杯；酒精会干扰深睡周期，睡前饮酒宜浅尝辄止。","conds":[["场合","==","睡前小酌"],["现象","contains","酒味冲鼻"]],"priority":12,"desc":"","egg":null},{"id":"COCK-20","name":"摇和冰块不足","cf":0.84,"level":"标准方案","diag":"摇和时冰块不足／未充分冰镇","advice":"摇完酒液温吞、冰块化得只剩一点，是冰量不够或冰太湿太小：摇和壶装到七八分满的大块硬冰，冰镇到壶身结霜再倒出；冰既是冷却也是稀释剂，用量与质地直接决定成品质地。","conds":[["技法","==","摇和法"],["冰镇",">=",10]],"priority":11,"desc":"","egg":null},{"id":"COCK-21","name":"派对缺少装饰","cf":0.76,"level":"快速建议","diag":"派对鸡尾酒缺少装饰点缀","advice":"味道没问题但卖相差、端上桌没人拍照，是少了画龙点睛的装饰：按风味搭一片柑橘、樱桃、橄榄或薄荷叶，杯口盐/糖边也能提升辨识度；派对酒先以颜值破冰，装饰是最低成本的高级感。","conds":[["杯型","==","马天尼杯"],["场合","==","派对"]],"priority":10,"desc":"","egg":null},{"id":"COCK-EGG","name":"SOLCAT 酒吧master（彩蛋）","cf":0.99,"level":"彩蛋模式","diag":"SOLCAT酒吧（传说级）","advice":"恭喜解锁隐藏酒吧：SOLCAT 调酒心法 —— 一摇见功底，一搅见耐心；酒不在烈，平衡为王。","conds":[["关键词","contains","solcat酒吧"]],"priority":999,"desc":"","egg":"🏆 隐藏彩蛋已解锁：SOLCAT 酒吧master —— 一摇见功底，一搅见耐心。"}];
+  var FACTS_CFG = {"multi":[{"key":"基酒","label":"基酒（可多选）","options":["金酒","伏特加","白朗姆","龙舌兰","威士忌","白兰地"]},{"key":"现象","label":"调制现象（可多选）","options":["过甜腻口","过酸刺喉","酒味冲鼻","口感寡淡","分层浑浊","苦味过重","香气不足","颜色发暗"]}],"single":[{"key":"技法","label":"调制技法","options":["摇和法","搅拌法","兑和法","搅打法"]},{"key":"杯型","label":"杯型","options":["古典杯","马天尼杯","高球杯","柯林杯"]},{"key":"场合","label":"饮用场合","options":["餐前开胃","聚会畅饮","睡前小酌","派对"]}],"number":[{"key":"甜度","label":"糖浆用量（ml）","min":0,"max":30},{"key":"酸度","label":"柑橘汁用量（ml）","min":0,"max":40},{"key":"酒精度","label":"成酒酒精度（%ABV）","min":5,"max":45},{"key":"冰镇","label":"成酒温度（℃）","min":-2,"max":20}],"text":[{"key":"关键词","label":"特殊关键词（可选）","placeholder":"有线索就填…"}],"demo":{"基酒":["金酒"],"现象":["过甜腻口"],"技法":"摇和法","杯型":"马天尼杯","场合":"餐前开胃","甜度":25,"酸度":10,"酒精度":28,"冰镇":6}};
+  var LEVEL_CF = {"快速建议":0.82,"标准方案":0.9,"进阶方案":0.96,"彩蛋模式":1.0};
+  var kb = new EE.KnowledgeBase("鸡尾酒调制与配方诊断专家系统", "基于 MYCIN 置信度的鸡尾酒调制研判 · 22 条产生式规则");
+  kb.author = 'SOLCAT Expert Systems Lab';
+  RAW.forEach(function(d){
+    var conds = d.conds.map(function(c){ return EE.cond(c[0], c[1], c[2], {required:c[3]!==false, negate:!!c[4]}); });
+    var acts = [
+      EE.act('诊断', d.diag, 1.0, 'assert'),
+      EE.act('诊断:' + d.diag, d.diag, 1.0, 'assert'),
+      EE.act('分级', d.level, LEVEL_CF[d.level] || 0.8, 'assert'),
+      EE.act('建议', d.advice, 1.0, 'recommend')
+    ];
+    if (d.egg) acts.push(EE.act('彩蛋', d.egg, 1.0, 'assert'));
+    kb.add(EE.rule(d.id, d.name, conds, acts, {cf:d.cf, priority:d.priority, desc:d.desc, tags:d.tags||[]}));
+  });
+  document.getElementById('ruleCount').textContent = kb.length;
+  console.log('%c  ____             _   _       _   _  SOLCAT EXPERT SYSTEMS LAB', 'color:#a78bfa;font-family:monospace');
+  console.log('%c[SOLCAT] 鸡尾酒调制与配方诊断专家系统 · 规则 ' + kb.length + ' 条 · 引擎 v' + EE.version, 'color:#67e8f9');
+
+  // ---------- 动态表单 ----------
+  var form = document.getElementById('form');
+  var multiState = {};
+  function chip(group, val){
+    var b = document.createElement('button');
+    b.type='button'; b.className='chip'; b.textContent=val;
+    b.onclick=function(){ b.classList.toggle('on'); if(!multiState[group]) multiState[group]=new Set();
+      if(b.classList.contains('on')) multiState[group].add(val); else multiState[group].delete(val); };
+    return b;
+  }
+  FACTS_CFG.multi.forEach(function(g){
+    var box=document.createElement('div'); box.className='group';
+    var lab=document.createElement('label'); lab.textContent=g.label; box.appendChild(lab);
+    var cs=document.createElement('div'); cs.className='chips';
+    g.options.forEach(function(v){ cs.appendChild(chip(g.key,v)); }); box.appendChild(cs); form.appendChild(box);
+  });
+  var singles=[];
+  FACTS_CFG.single.forEach(function(g){
+    var box=document.createElement('div'); box.className='group';
+    var lab=document.createElement('label'); lab.textContent=g.label; box.appendChild(lab);
+    var s=document.createElement('select'); s.dataset.key=g.key;
+    var o0=document.createElement('option'); o0.value=''; o0.textContent='-- 未选择 --'; s.appendChild(o0);
+    g.options.forEach(function(v){ var o=document.createElement('option'); o.value=v; o.textContent=v; s.appendChild(o); });
+    box.appendChild(s); singles.push(s); form.appendChild(box);
+  });
+  if(FACTS_CFG.number.length){
+    var rb=document.createElement('div'); rb.className='row';
+    FACTS_CFG.number.forEach(function(g){
+      var box=document.createElement('div'); box.className='group';
+      var lab=document.createElement('label'); lab.textContent=g.label; box.appendChild(lab);
+      var i=document.createElement('input'); i.type='number'; i.dataset.key=g.key;
+      i.placeholder='选填'; if(g.min!==undefined) i.min=g.min; if(g.max!==undefined) i.max=g.max;
+      box.appendChild(i); rb.appendChild(box);
+    });
+    form.appendChild(rb);
+  }
+  FACTS_CFG.text.forEach(function(g){
+    var box=document.createElement('div'); box.className='group';
+    var lab=document.createElement('label'); lab.textContent=g.label; box.appendChild(lab);
+    var i=document.createElement('input'); i.type='text'; i.dataset.key=g.key; i.placeholder=g.placeholder||'';
+    box.appendChild(i); form.appendChild(box);
+  });
+
+  function collect(){
+    var fs=[];
+    Object.keys(multiState).forEach(function(k){
+      var arr=Array.from(multiState[k]||[]);
+      if(arr.length) fs.push(new EE.Fact(k,arr));
+    });
+    singles.forEach(function(s){ if(s.value) fs.push(new EE.Fact(s.dataset.key, s.value)); });
+    form.querySelectorAll('input').forEach(function(i){
+      if(!i.value) return;
+      var v = i.type==='number' ? Number(i.value) : i.value;
+      fs.push(new EE.Fact(i.dataset.key, v));
+    });
+    return fs;
+  }
+  function clearForm(){
+    Object.keys(multiState).forEach(function(k){
+      multiState[k].clear();
+      form.querySelectorAll('.chip.on').forEach(function(b){ b.classList.remove('on'); });
+    });
+    singles.forEach(function(s){ s.value=''; });
+    form.querySelectorAll('input').forEach(function(i){ i.value=''; });
+    document.getElementById('backOut').textContent='';
+  }
+
+  // ---------- 渲染 ----------
+  var out=document.getElementById('out');
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function pct(cf){ return (Math.max(0,Math.min(1,cf))*100).toFixed(1)+'%'; }
+  function levelClass(l){ if(l.indexOf('彩蛋')>=0)return 'egg';
+    var cf=LEVEL_CF[l]||0; if(cf>=0.95)return 'urgent'; if(cf>=0.85)return 'mid'; return 'low'; }
+  function render(eng,wm){
+    var prim=wm.get('诊断'), lvl=wm.get('分级'), egg=wm.get('彩蛋');
+    var cands=[]; wm.forEach(function(f,k){ if(k.indexOf('诊断:')===0) cands.push({name:k.slice(3),cf:f.cf}); });
+    cands.sort(function(a,b){return b.cf-a.cf;});
+    var adv=eng.advice(wm);
+    var steps=eng.explanation.steps;
+    var h='';
+    if(egg){
+      h+='<div class="primary" style="border-color:#d69bff;background:linear-gradient(135deg,rgba(200,110,255,.2),rgba(90,180,255,.12))">'
+        +'<div class="tag">★ HIDDEN EASTER EGG ★</div><div class="pct">'+pct(prim?prim.cf:1)+'</div>'
+        +'<div class="name">'+esc(egg.value)+'</div><div class="bar"><i style="width:'+pct(prim?prim.cf:1)+'"></i></div></div>';
+    } else if(prim){
+      h+='<div class="primary"><div class="tag">研判结论</div><div class="pct">'+pct(prim.cf)+'</div>'
+        +'<div class="name">'+esc(prim.value)+'</div><div class="bar"><i data-w="'+pct(prim.cf)+'"></i></div>'
+        +(lvl?'<div class="level '+levelClass(lvl.value)+'">◆ '+esc(lvl.value)+'</div>':'')+'</div>';
+    }
+    if(cands.length>1){
+      h+='<h3 class="sec">候选结论（MYCIN 置信度）</h3><div class="cand">';
+      cands.forEach(function(c){ h+='<div class="item"><div class="top"><b>'+esc(c.name)+'</b><span>'+pct(c.cf)+'</span></div>'
+        +'<div class="bar"><i data-w="'+pct(c.cf)+'"></i></div></div>'; });
+      h+='</div>';
+    }
+    if(adv.length){
+      h+='<h3 class="sec">调酒建议</h3><ul class="advice">';
+      adv.forEach(function(a){ h+='<li>'+esc(a.text)+'<em>置信度 '+pct(a.cf)+'</em></li>'; });
+      h+='</ul>';
+    }
+    h+='<h3 class="sec">推理轨迹时间线</h3><div class="timeline">';
+    steps.forEach(function(s){ h+='<div class="tl '+esc(s.kind)+'"><span class="k">'+esc(s.kind)+'</span>'+esc(s.message)+'</div>'; });
+    h+='</div>';
+    out.innerHTML=h;
+    requestAnimationFrame(function(){ out.querySelectorAll('.bar > i').forEach(function(i){ i.style.width=i.dataset.w||i.style.width; }); });
+  }
+
+  document.getElementById('run').onclick=function(){
+    var fs=collect();
+    if(!fs.length){ out.innerHTML='<div class="empty"><span class="big">◇</span>请先勾选或输入至少一项事实。</div>'; return; }
+    var eng=new EE.InferenceEngine(kb,{strategy:'priority'});
+    var wm=eng.forward(fs);
+    render(eng,wm);
+    if(wm.has('彩蛋')) unlockDev(true);
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  };
+  document.getElementById('reset').onclick=function(){ clearForm(); out.innerHTML='<div class="empty"><span class="big">◇</span>等待输入事实后开始推理…</div>'; };
+  document.getElementById('demo').onclick=function(){
+    clearForm(); var d=FACTS_CFG.demo;
+    Object.keys(d).forEach(function(k){
+      var v=d[k];
+      if(Array.isArray(v)){ if(!multiState[k]) multiState[k]=new Set(); v.forEach(function(x){ multiState[k].add(x); }); }
+      else { var el=form.querySelector('[data-key="'+k+'"]'); if(el) el.value=v; }
+    });
+    form.querySelectorAll('.chip').forEach(function(b){ var k=b.parentNode.parentNode.querySelector('label').textContent;
+      var cfg=FACTS_CFG.multi.filter(function(g){return g.label===k;})[0];
+      if(cfg && multiState[cfg.key] && multiState[cfg.key].has(b.textContent)) b.classList.add('on'); });
+    toast('示例已载入');
+  };
+
+  // ---------- 反向链 ----------
+  var goalSel=document.getElementById('goal');
+  RAW.forEach(function(d){ var o=document.createElement('option'); o.value=d.diag; o.textContent=d.name+' → '+d.diag; goalSel.appendChild(o); });
+  document.getElementById('back').onclick=function(){
+    var g=goalSel.value; var node=document.getElementById('backOut');
+    if(!g){ node.textContent='请先选择一个目标结论。'; return; }
+    var fs=collect(); var eng=new EE.InferenceEngine(kb,{strategy:'priority'});
+    var r=eng.backward('诊断:'+g, fs);
+    var cf=r.wm.has('诊断:'+g)?r.wm.get('诊断:'+g).cf:0;
+    node.innerHTML='目标「'+esc(g)+'」'+(r.proved?'<b style="color:var(--accent)"> 可证明</b>':'<b style="color:#ff9c9c"> 当前事实不足</b>')
+      +'　置信度 '+pct(cf)+'<br><span style="opacity:.7">'+esc(eng.explanation.timeline().slice(-4).join(' / '))+'</span>';
+  };
+
+  // ---------- 彩蛋 / 开发者模式 ----------
+  function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove('show');},2600); }
+  var devUnlocked=false;
+  function unlockDev(silent){
+    if(devUnlocked) return; devUnlocked=true;
+    document.body.classList.add('devon');
+    console.log('%c  ____             _   _       _   _  SOLCAT EXPERT SYSTEMS LAB','color:#d69bff;font-family:monospace');
+    console.log('%c[SOLCAT] 开发者模式已解锁 — 秘籍 ↑↑↓↓←→←→BA','color:#d69bff;font-weight:bold');
+    var box=document.getElementById('devRules'); var h='';
+    RAW.forEach(function(d){ h+='<div class="ruleline"><b>'+esc(d.id)+'</b> '+esc(d.name)
+      +' · CF='+d.cf.toFixed(2)+' · '+esc(d.level)+'<br>IF '+esc(d.conds.map(function(c){return c[0]+' '+c[1]+' '+JSON.stringify(c[2]);}).join(' AND '))
+      +'<br>THEN '+esc(d.diag)+' → '+esc(d.advice)+'</div>'; });
+    box.innerHTML=h;
+    if(!silent) toast('🔧 开发者模式已解锁');
+  }
+  var K=['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var pos=0;
+  document.addEventListener('keydown',function(e){
+    var k=e.key.length===1?e.key.toLowerCase():e.key;
+    if(k===K[pos]){ pos++; if(pos===K.length){ pos=0; unlockDev(false); } }
+    else pos=(k===K[0])?1:0;
+  });
+})();
+</script>
+<script src="cases.js"></script>
+<script src="cases-view.js"></script>
+</body>
+</html>
